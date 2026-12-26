@@ -5,7 +5,7 @@ export function StageChip({ stage, small }: { stage: Stage; small?: boolean }) {
   const c = STAGE_META[stage].color;
   return (
     <span
-      title={`${stage} · ${STAGE_META[stage].headline} — ${STAGE_META[stage].def}`}
+      title={`${stage} — ${STAGE_META[stage].def}`}
       className={`inline-flex items-center gap-1.5 rounded-full font-medium ${small ? "px-2 py-0.5 text-[11px]" : "px-2.5 py-1 text-xs"}`}
       style={{ color: c, background: `color-mix(in srgb, ${c} 14%, transparent)` }}
     >

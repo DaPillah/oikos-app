@@ -36,7 +36,7 @@ The student-facing capture surfaces (mobile-first, install-nothing). The leader/
 
 Three products in one codebase:
 
-1. **A follow-up / touchpoint engine** — two-way SMS with automated, durable "journeys," a shared inbox, and consent compliance baked in.
+1. **A follow-up / touchpoint engine** — two-way SMS, a shared inbox, guardrailed admin broadcasts, optional automated "journeys," and consent compliance baked in.
 2. **A discipleship pipeline** — a five-stage funnel (Campus → Crowd → Community → Committed → Core) where *placement into a small group* is the leading metric, not raw contact counts.
 3. **A leader operating system** — each leader gets a daily "Today" queue of who to reach out to, with a pre-drafted message they send from their own phone in one tap.
 
@@ -50,19 +50,22 @@ flowchart TD
     B --> C["5C pipeline: Campus, Crowd, Community, Committed, Core"]
     C --> D["Daily 'Today' queue per leader (who's due)"]
     D --> E["Leader sends a pre-drafted text from their own phone"]
-    E -->|"leader inactive ~24h"| F["Journey engine (Inngest) auto-sends from the org number"]
     E --> G["Two-way SMS (Twilio)"]
+    C -.->|"only once the team switches a journey on"| F["Journey engine (scheduled sweep) sends follow-ups signed with the leader's name"]
     F --> G
     G --> I["Guardrails: consent trail, STOP, quiet hours, links on own domain"]
+    H["Event sign-ins + Hangout attendance"] --> J["Attendance rule suggests stage moves"]
+    J -->|"a leader taps, or a pastor turns on automatic"| C
 ```
 
-The **"who's due today" logic** and the **send-window / quiet-hours math** are the heart of the system and live as pure, unit-tested functions in `src/lib` — independent of the database and framework.
+The **"who's due today" logic**, the **send-window / quiet-hours math**, the **attendance-based stage rules**, and **SMS segment counting** are the heart of the system and live as pure, unit-tested functions in `src/lib` — independent of the database and framework.
 
 ## Stack
 
 - **Next.js** (App Router, PWA) + **React 19** + **Tailwind**
-- **Supabase** (Postgres, Auth, Row-Level Security, Realtime)
-- **Inngest** for durable, scheduled message journeys
+- **Postgres** (hosted on Supabase), queried directly with `pg`: parameterized SQL in an isolated schema
+- **Custom auth**: bcrypt-hashed passwords and signed JWT sessions (`jose`), with every permission checked in server actions
+- **Vercel Cron** for the scheduled sweep that runs journeys and nightly upkeep, with idempotent sends so a retry never double-texts
 - **Twilio** (SMS)
 - **Anthropic SDK** for an opt-in, safety-gated counseling-assist feature
 - **Vercel** for hosting
@@ -70,15 +73,17 @@ The **"who's due today" logic** and the **send-window / quiet-hours math** are t
 
 ## Architecture highlights
 
-- **`src/lib/`** — the domain core, framework-free and unit-tested: the funnel model, the "who's due today" queue logic, event/invite routing, SMS composition, de-identification, and the journey engine.
+- **`src/lib/`** — the domain core, framework-free and unit-tested: the funnel model, the "who's due today" queue logic, the attendance-based stage rules, event/invite routing, SMS composition and segment counting, de-identification, and the journey engine.
 - **`src/app/`** — Next.js routes and server actions; server actions enforce authorization server-side (the UI is never trusted).
 - **`supabase/migrations/`** — the full Postgres data model as incremental migrations, with synthetic seed data for local development.
-- **`tests/`** — unit tests for the pure core: the "who's due" queue logic, send-window/quiet-hours math, event/invite routing, and phone + formatting helpers.
+- **`tests/`** — unit tests for the pure core: the "who's due" queue logic, send-window/quiet-hours math, the stage rules, SMS segment counting and broadcast merge tags, event/invite routing, and phone + formatting helpers.
 
 ### Design decisions worth calling out
 
-- **Relationship-first, not mass automation.** The unit of the system is *one leader ↔ one friend*. There is deliberately no "blast everyone" button; outreach is drafted for a person and sent by a human.
-- **Reliability without a robotic feel.** The app owns the leader's *memory and composition*: it drafts a warm follow-up, the leader one-taps send from their own number, and if the leader goes inactive the org number auto-sends after ~24h so nothing falls through.
+- **Relationship-first, not mass automation.** The unit of the system is *one leader ↔ one friend*: everyday outreach is drafted for a person and sent by a human. Broadcasts exist for logistics people would genuinely miss, but they are admin-only, picked by segment, capped, and show the consent math before a two-step confirm. Each text can be signed by the recipient's own leader (`[LEADER_NAME]`).
+- **Reliability without a robotic feel.** The app owns the leader's *memory and composition*: it drafts a warm follow-up and the leader one-taps send from their own number. Automated journeys can backstop from the org number, signed with the leader's name, but each one stays off until the team switches it on, and a leader's own text or logged touch silences it.
+- **Stages follow attendance, not guesswork.** Community means 2 of the last 4 Nights; Committed means 2 of the last 4 weeks that had a Hangout or midweek event. Moving someone back takes two whole windows below the line, RSVPs don't count, and anyone moved by hand or put on hold is left alone. The rule core is `src/lib/stageRules.ts`; in production it feeds an Overview panel where every move is a suggestion until a pastor turns on automatic moves for that rule.
+- **Texts counted the way carriers bill them.** The broadcast composer counts GSM-7 vs Unicode segments, so one curly apostrophe or emoji is flagged before it doubles or triples the cost of a send.
 - **Compliance built in, not bolted on.** Pause-on-reply, recipient-local quiet hours, a consent audit trail, STOP handling everywhere, and links restricted to the ministry's own domain.
 - **Responsible AI.** The counseling-assist feature coaches the *leader*, never diagnoses the member. Member-identifying content is de-identified before any model call, a deterministic crisis check always surfaces a referral regardless of model output, and the whole feature stays dark behind a flag until legal/pastoral gates clear.
 

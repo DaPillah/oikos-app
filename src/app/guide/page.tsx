@@ -43,7 +43,7 @@ export default function GuidePage() {
             <li><b>Log</b> records that you reached out another way — tap it and pick how (called, met up, DM&apos;d, prayed) so they drop off the list.</li>
             <li><b>Snooze</b> hides someone until later if now isn&apos;t the moment.</li>
           </ul>
-          <p className="mt-2">Get to what you can. Anything you miss, R20 will eventually send a gentle nudge from the team number — so no one goes cold.</p>
+          <p className="mt-2">Get to what you can.</p>
         </Section>
 
         <Section emoji="✍️" title="Make the texts sound like you">
@@ -88,7 +88,7 @@ export default function GuidePage() {
               <li key={s} className="flex gap-2.5">
                 <span className="mt-1.5 size-2.5 shrink-0 rounded-full" style={{ background: STAGE_META[s].color }} />
                 <span>
-                  <b>{s}</b> <span className="text-faint">· {STAGE_META[s].headline}</span> — {STAGE_META[s].def}
+                  <b>{s}</b> — {STAGE_META[s].def}
                 </span>
               </li>
             ))}
@@ -137,13 +137,12 @@ export default function GuidePage() {
 
         {isAdmin && (
           <Section emoji="📥" title={iAmCoordinator ? "Your lane as coordinator" : "The coordinator's lane"}>
-            <p>{iAmCoordinator ? "You're the coordinator — the" : "The coordinator is the"} human backstop: every new signup that can&apos;t be tied to a leader lands in {iAmCoordinator ? "your" : "their"} <b>Today</b>. That includes first-time guests, questions, prayer requests, survey opt-ins, cold &ldquo;I want to come&rdquo; taps, 101 <b>&ldquo;I&apos;m in&rdquo;</b> commitments, and <b>&ldquo;I took a step toward Jesus&rdquo;</b>.</p>
+            <p>{iAmCoordinator ? "You're the coordinator — the" : "The coordinator is the"} human backstop: every new signup that can&apos;t be tied to a leader lands in {iAmCoordinator ? "your" : "their"} <b>Today</b>. That includes first-time guests, questions, prayer requests, survey opt-ins, cold &ldquo;I want to come&rdquo; taps, and <b>&ldquo;I took a step toward Jesus&rdquo;</b>.</p>
             <ul className="ml-4 mt-2 list-disc space-y-1">
               <li><b>The one non-negotiable: a same-day human text</b> to every new person in the queue. The automation only backstops — the warm first touch is a person.</li>
               <li><b>🙏 A step toward Jesus is the exception to weekly rhythm:</b> reach out same-day <i>and</i> tell the pastor right away — a decision never sits in a queue.</li>
               <li><b>Then hand them off</b> — once they&apos;re connected, assign them to the right leader from their profile so they leave the coordinator&apos;s queue and enter real follow-up. <span className="text-faint">(Hangout placement is greyed out until Hangouts start.)</span></li>
               <li><b>Loading an outreach batch — People → Add → &ldquo;Add many at once&rdquo;:</b> when a leader hands you a list from a DM push or a tabling day, paste it in — <b>one per line</b>, either <i>Name, @handle</i> or <i>Name, phone number</i>. Choose the <b>campus</b>, and because you&apos;re an admin you&apos;ll see <b>&ldquo;Assign all to&rdquo;</b> — set it to the leader who collected them so the people land in <i>their</i> queue (run it once per leader if a list is split between two). A live preview shows how each row reads before you submit; <b>duplicates are skipped automatically</b>, and every new person is logged with a first outreach touch so they show up ready to follow up. Instagram handles carry <b>no text consent</b> — these are for personal DMs and human follow-up, never broadcasts.</li>
-              <li><b>101 &ldquo;I&apos;m in&rdquo;</b> also means adding them to the members&apos; group chat.</li>
               <li><b>The Friday gate list:</b> Columbia&apos;s campus is CUID + registered guests only. Overview&apos;s <b>Saturday gate list</b> shows only the people <i>still needing</i> registration for the upcoming Saturday (copy button included) — get it to a Columbia student leader to submit in the guest portal <b>before 5 PM Friday</b> (groups over 2 can&apos;t be added after). The portal takes <b>multi-day batches</b>, so register regulars for weeks of Saturdays at once, then tap <b>&ldquo;Mark covered&rdquo;</b> with the last date — they leave the list and come back automatically when it passes. Each guest gets a one-day QR by email and shows a matching ID at 116th &amp; Broadway, 116th &amp; Amsterdam, or Wien Gate. Chase missing emails first.</li>
               <li><b>Last-minute signups text you:</b> if your number is set in Settings → Saturday gate alerts, every &ldquo;I want to come&rdquo; tap <b>after Friday 5 PM</b> (Friday evening or Saturday) pings your phone — those missed the batch, so grab a Columbia leader for a same-day registration (2 per leader).</li>
               <li><b>The Saturday DM list:</b> people who opted in on <b>Instagram only</b> never get the text reminders (an IG opt-in isn&apos;t SMS consent) — Overview&apos;s <b>Saturday DM list</b> gathers them. On Saturday, DM each one personally about tonight: paced, one at a time, in your own words — never a paste-blast. Log it as a &ldquo;DMed on IG&rdquo; touch on their profile so the list knows they&apos;re covered.</li>

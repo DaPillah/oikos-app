@@ -25,46 +25,41 @@ export const STAGES: Stage[] = [
 // The 5 "commitment levels" — R20's adaptation of Rick Warren's five circles of
 // commitment (Community → Crowd → Congregation → Committed → Core, The Purpose
 // Driven Church), localized to campus + sharpened by the R20 BH Leadership Guide.
-// `headline` = 2–3 word gist; `def` = one plain sentence; `next` = the step that
+// `def` = one plain sentence; `next` = the step that
 // moves them inward. Single source of truth — surfaced in the guide, the funnel,
 // and stage-chip tooltips.
 export const STAGE_META: Record<
   Stage,
-  { label: string; color: string; next?: string; headline: string; def: string }
+  { label: string; color: string; next?: string; def: string }
 > = {
   Campus: {
     label: "Campus",
     color: "var(--s-campus)",
     next: "Invite to R20 Nights",
-    headline: "On our radar",
     def: "Not yet connected — we've met, they came to something once, or a friend brought them in. This is who we're reaching.",
   },
   Crowd: {
     label: "Crowd",
     color: "var(--s-crowd)",
-    next: "Invite to 101 / a Hangout",
-    headline: "Shows up",
+    next: "Invite to a Bible Hangout",
     def: "Comes to R20 Nights on a Saturday — curious and showing up, believer or skeptic — but not yet in deeper community.",
   },
   Community: {
     label: "Community",
     color: "var(--s-community)",
     next: "Place in a Bible Hangout",
-    headline: "Belongs",
-    def: "Has stepped in — done R20 101 and building real friendships. A member of the family, not just a face in the crowd.",
+    def: "Comes to R20 Nights at least 2 of the last 4, and is building real friendships. A member of the family, not just a face in the crowd.",
   },
   Committed: {
     label: "Committed",
     color: "var(--s-committed)",
-    next: "201 + growing to serve",
-    headline: "Growing",
-    def: "In a Bible Hangout, practicing the habits of following Jesus — Word, prayer, community — and growing toward serving.",
+    next: "Growing to serve",
+    def: "At a Bible Hangout or a midweek event at least 2 of the last 4 that were held, growing in following Jesus with a leader and friends.",
   },
   Core: {
     label: "Core",
     color: "var(--s-core)",
     next: "Serving & being sent",
-    headline: "Serving & sent",
     def: "Serving, leading a Hangout, and being sent — the ones who carry the ministry and raise up the next leaders.",
   },
 };

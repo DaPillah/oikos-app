@@ -18,6 +18,7 @@ import {
 } from "@/app/actions";
 import { Card } from "@/components/ui";
 import { SCHOOL_YEARS, STAGES, type Campus, type SchoolYear, type Stage } from "@/lib/types";
+import { fillBroadcast, smsSegments, withStopLine } from "@/lib/smsSegments";
 
 const CAMPUSES: Campus[] = ["Columbia", "NYU", "CCNY", "Pace"];
 const inputCls = "w-full rounded-xl border border-border bg-surface-2 p-2.5 text-sm outline-none focus:border-accent";
@@ -58,7 +59,9 @@ export default function BroadcastPage() {
     );
   }
 
-  const segments = Math.max(1, Math.ceil((body.length + 24) / 153)); // rough incl. appended STOP
+  // As it goes out (STOP line included), with longish names in the tags so
+  // the count errs high rather than low.
+  const { segments, unicode } = smsSegments(fillBroadcast(withStopLine(body), { firstName: "Christopher", leaderName: "Jonathan" }));
   const messageable = preview?.messageable ?? 0;
 
   const doSend = async () => {
@@ -138,10 +141,18 @@ export default function BroadcastPage() {
         placeholder="hey [FIRST_NAME], heads up — Hangout is in Room 202 tonight, not the usual spot. see you there!"
         className={`${inputCls} resize-y`}
       />
-      <div className="mt-1 flex justify-between px-1 text-xs text-faint">
-        <span><code className="rounded bg-surface-2 px-1">[FIRST_NAME]</code> → their name · &ldquo;Reply STOP&rdquo; auto-added</span>
-        <span>{body.length} chars · ~{segments} SMS</span>
+      <div className="mt-1 flex justify-between gap-3 px-1 text-xs text-faint">
+        <span>
+          <code className="rounded bg-surface-2 px-1">[FIRST_NAME]</code> → their name ·{" "}
+          <code className="rounded bg-surface-2 px-1">[LEADER_NAME]</code> → their leader&apos;s first name · &ldquo;Reply STOP&rdquo; auto-added
+        </span>
+        <span className="shrink-0">{body.length} chars · ~{segments} SMS</span>
       </div>
+      {unicode && (
+        <p className="mt-1 px-1 text-xs" style={{ color: "var(--warn)" }}>
+          Has curly quotes or an emoji, so fewer characters fit in each text. Retype apostrophes as &apos; to fit more.
+        </p>
+      )}
 
       {result && (
         <p className="mt-3 rounded-xl px-3 py-2 text-sm" style={{ background: result.ok ? "var(--good-soft)" : "var(--warn-soft)", color: result.ok ? "var(--good)" : "var(--warn)" }}>

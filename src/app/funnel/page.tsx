@@ -91,7 +91,7 @@ export default function FunnelPage() {
                   <span className="text-xs text-faint">{list.length}</span>
                 </div>
                 <p className="mb-2 text-[11px] leading-snug text-faint">
-                  <span className="font-medium text-muted">{STAGE_META[stage].headline}.</span> {STAGE_META[stage].def}
+                  {STAGE_META[stage].def}
                 </p>
                 <div className="flex flex-col gap-2">
                   {list.map((p) => (

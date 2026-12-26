@@ -9,7 +9,6 @@ import { logoutAction } from "@/app/auth-actions";
 const NAV = [
   { href: "/", label: "Today", icon: IconSun },
   { href: "/people", label: "People", icon: IconPeople },
-  { href: "/pray", label: "Pray", icon: IconPray },
   { href: "/hangouts", label: "Hangouts", icon: IconHome },
   { href: "/reflections", label: "Reflect", icon: IconBook },
   { href: "/funnel", label: "Funnel", icon: IconFunnel },
@@ -88,15 +87,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
 type IconProps = { active?: boolean };
 const stroke = { fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
-
-function IconPray({ active }: IconProps) {
-  // A simple flame — a candle lit in prayer. Fills softly when active.
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" {...stroke}>
-      <path d="M12 3c2.5 3 4.5 5 4.5 8a4.5 4.5 0 0 1-9 0c0-1.4.6-2.6 1.5-3.8.4.9 1 1.4 1.7 1.6C10.4 7 11 5 12 3Z" fill={active ? "currentColor" : "none"} />
-    </svg>
-  );
-}
 
 function IconSun({ active }: IconProps) {
   return (

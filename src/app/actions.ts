@@ -12,6 +12,7 @@ import { Q_EXCITED_OPTIONS, Q_IDENTITY_OPTIONS, Q1_OPTIONS, Q3_OPTIONS, Q4A_OPTI
 import { STAGES, normalizeInstagramHandle, type Activity, type Campus, type Coverage, type DraftTemplates, type Gender, type Hangout, type Leader, type Person, type PreferredContact, type SchoolYear, type Stage, type TouchType } from "@/lib/types";
 import { EVENT_PHRASE, EVENT_RSVP, cleanEventSlug, type LiveEventConfig } from "@/lib/events";
 import { getLiveEventConfig } from "@/lib/eventConfig";
+import { fillBroadcast, withStopLine } from "@/lib/smsSegments";
 
 function iso(v: unknown): string | null {
   return v instanceof Date ? v.toISOString() : (v as string | null);
@@ -2543,7 +2544,7 @@ function segmentLabel(f: BroadcastFilter): string {
 
 // Every broadcast text must carry an opt-out (CTIA) — append if the sender didn't.
 function withStop(body: string): string {
-  return /\bstop\b/i.test(body) ? body : `${body.trimEnd()} Reply STOP to opt out.`;
+  return withStopLine(body);
 }
 
 export type BroadcastPreview = { matched: number; messageable: number; skipped: number; sample: string[] };
@@ -2577,11 +2578,14 @@ export async function sendBroadcastAction(f: BroadcastFilter, body: string): Pro
   const s = await requireSession();
   if (!(await isAdminMember(s.sub))) throw new Error("not allowed");
   const text = withStop(body.trim());
-  if (!text || text.length < 6) return { ok: false, sent: 0, dryRun: 0, skipped: 0, total: 0, error: "Message is empty." };
+  if (body.trim().length < 6) return { ok: false, sent: 0, dryRun: 0, skipped: 0, total: 0, error: "Message is empty." };
 
   const { where, params } = segmentWhere(s.org, f);
-  const recipients = await q<{ id: string; first_name: string | null; phone_e164: string }>(
-    `select id, first_name, phone_e164 from person
+  // leader_name fills [LEADER_NAME]: the person's assigned leader, if still on the team.
+  const recipients = await q<{ id: string; first_name: string | null; phone_e164: string; leader_name: string | null }>(
+    `select id, first_name, phone_e164,
+            (select m.full_name from membership m where m.id = person.owner_id and m.deactivated_at is null) leader_name
+     from person
      where ${where} and sms_consent='opted_in' and phone_e164 is not null
      order by first_name limit ${BROADCAST_MAX + 1}`,
     params,
@@ -2599,7 +2603,7 @@ export async function sendBroadcastAction(f: BroadcastFilter, body: string): Pro
 
   let sent = 0, dryRun = 0, skipped = 0;
   for (const r of recipients) {
-    const rendered = text.replaceAll("[FIRST_NAME]", r.first_name?.trim() || "friend");
+    const rendered = fillBroadcast(text, { firstName: r.first_name, leaderName: r.leader_name });
     const res = await sendSms({ org: s.org, personId: r.id, to: r.phone_e164, body: rendered, broadcastId });
     if (res === "sent") sent++;
     else if (res === "dry_run") dryRun++;

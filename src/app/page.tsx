@@ -359,11 +359,6 @@ export default function TodayPage() {
         </ul>
       )}
 
-      <p className="mt-6 text-center text-[11px] leading-relaxed text-faint">
-        Anything you don&apos;t get to, R20 sends a gentle version from the
-        team number tomorrow — so no one slips through.
-      </p>
-
       {restingList.length > 0 && (
         <details className="mt-6 rounded-xl border border-border bg-surface-2 p-3">
           <summary className="cursor-pointer list-none text-xs font-semibold uppercase tracking-wide text-faint">
