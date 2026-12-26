@@ -114,13 +114,27 @@ The **"who's due today" logic**, the **send-window / quiet-hours math**, the **a
 
 ## Local development
 
+You need Node 22 (20.6 or later works) and Docker, which runs a throwaway Postgres. No Supabase or Twilio account is needed.
+
 ```bash
+git clone https://github.com/DaPillah/oikos-app.git && cd oikos-app
 npm install
-cp .env.example .env.local   # fill in your own Supabase (and optional Twilio) keys
+cp .env.example .env.local
+echo "AUTH_SECRET=$(openssl rand -hex 32)" >> .env.local
+docker run -d --name oikos-db -e POSTGRES_PASSWORD=localdev -p 127.0.0.1:5432:5432 postgres:16-alpine
+npm run db:setup
+npm run db:password -- alex@example.com choose-a-password
 npm run dev
 ```
 
-Apply the schema to a Postgres/Supabase database using the files in `supabase/migrations/` (in order). The seed migration loads synthetic demo data so the app is usable immediately.
+Then open http://localhost:3000 and sign in as `alex@example.com` with the password you chose.
+
+- `db:setup` applies every migration in `supabase/migrations/` in order, including synthetic demo data: 5 team members and 11 made-up people, so the Today queue is full on first sign-in. It's safe to re-run.
+- Alex and Dana are admins; Chris, Maria and Priya are leaders (all `@example.com`). Give any of them a password with `db:password` to see the app from their side.
+- Nothing is ever texted: unless `SMS_PROVIDER=twilio` is set, every send is a dry run.
+- Already running Postgres on port 5432? Use `-p 127.0.0.1:5433:5432` and change the port in `.env.local`.
+- To use a hosted Postgres such as Supabase, put its connection string in `SUPABASE_DB_URL` (without `?sslmode=disable`) and run `ALLOW_REMOTE_DB_SETUP=1 npm run db:setup` against an empty database.
+- When you're done: `docker rm -f oikos-db`.
 
 ```bash
 npm test          # run the unit tests

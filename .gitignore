@@ -28,6 +28,7 @@ npm-debug.log*
 # sensitive project docs (contains EIN / IRS notice)
 r20 campus ministry EIN.pdf
 .env*
+!.env.example
 
 # member/roster PII — never commit real people data (imported straight to DB)
 *.xlsx
