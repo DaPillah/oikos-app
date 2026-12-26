@@ -40,6 +40,31 @@ Three products in one codebase:
 2. **A discipleship pipeline** — a five-stage funnel (Campus → Crowd → Community → Committed → Core) where *placement into a small group* is the leading metric, not raw contact counts.
 3. **A leader operating system** — each leader gets a daily "Today" queue of who to reach out to, with a pre-drafted message they send from their own phone in one tap.
 
+## In use
+
+Oikos runs a real campus ministry. Its first full semester (fall 2026, September to December), from the production app's own records:
+
+| | |
+|---:|:---|
+| **748** | people on the roster at its peak (late November) |
+| **270** | of them opted in to texts |
+| **1,222** | event sign-ins across **36** events |
+| **15** | Saturday R20 Nights, averaging **~30** sign-ins each |
+| **66** | sign-ins at Friendsgiving, the semester high: more than double a typical Night |
+| **602** | texts sent in **5** broadcasts |
+| **46** | guests from other schools put on Columbia's gate list for events on campus |
+| **14** | team members with their own logins |
+
+```mermaid
+xychart-beta
+    title "Sign-ins at each Saturday R20 Night, fall 2026"
+    x-axis ["9/12", "9/19", "9/26", "10/3", "10/10", "10/17", "10/24", "10/31", "11/7", "11/14", "11/21", "11/28", "12/5", "12/12", "12/19"]
+    y-axis "Sign-ins" 0 --> 70
+    bar [36, 27, 31, 35, 30, 27, 40, 35, 30, 29, 66, 4, 23, 18, 15]
+```
+
+11/21 was Friendsgiving, promoted with one broadcast and an RSVP link. 11/28 was Thanksgiving weekend, and December runs into finals.
+
 ## How it works
 
 A student is captured once (a QR at an event, a link, or a sign-in). From there the system tracks them through the funnel and puts the *next relationship* in front of the right leader every day — never a mass blast.
